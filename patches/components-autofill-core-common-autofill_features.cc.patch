@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/common/autofill_features.cc b/components/autofill/core/common/autofill_features.cc
-index fd05187842faa97877683525b98f31413491589c..6e224348e3ae42d7c972e7cbae2f61982bf541cb 100644
+index 0e05afea25fd0c5e74cf5fc31a4f700a3b69b427..72b53e85134f22ed23f3a16f2152a3e2ee395ff6 100644
 --- a/components/autofill/core/common/autofill_features.cc
 +++ b/components/autofill/core/common/autofill_features.cc
-@@ -276,7 +276,7 @@ BASE_FEATURE_PARAM(
+@@ -291,7 +291,7 @@ BASE_FEATURE_PARAM(
  
  // If enabled, the client may trigger the server model for AutofillAI type
  // predictions.
@@ -11,12 +11,3 @@ index fd05187842faa97877683525b98f31413491589c..6e224348e3ae42d7c972e7cbae2f6198
  
  // The maximum duration for which an AutofillAI server model response is kept in
  // the local cache. NOTE: It is advisable to choose a value that is at least as
-@@ -1049,7 +1049,7 @@ BASE_FEATURE(kUseSettingsAddressEditorInPaymentsRequest,
- 
- // Defines if the "Your Saved Info" page is eligible to be shown in Chrome
- // settings.
--BASE_FEATURE(kYourSavedInfoSettingsPage, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_FEATURE(kYourSavedInfoSettingsPage, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- #undef WALLET_SUPPORTED_COUNTRIES
- #undef DEFINE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION
