@@ -80,7 +80,7 @@
     "projects": {
       "chrome": {
         "dir": "src",
-        "tag": "152.0.7977.31",
+        "tag": "153.0.8003.1",
         "repository": {
           "url": "https://chromium.googlesource.com/chromium/src.git"
         },
