@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index b41ed22c0ab92738b1b1fc52347e58cc047e55b6..a1e894cc7ab0dcee80f37e299441be90dbd291a6 100644
+index 5f47f2d56f06d9bffdf45c9886d14d18280a0a1c..f2d23de89854a722bbd9356fb3a4abf1ad2df28a 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
 @@ -106,7 +106,7 @@ bool IsWebuiRefresh2026Enabled() {
@@ -18,9 +18,9 @@ index b41ed22c0ab92738b1b1fc52347e58cc047e55b6..a1e894cc7ab0dcee80f37e299441be90
 -BASE_FEATURE(kPdfInfoBar, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_FEATURE(kPdfInfoBar, base::FEATURE_DISABLED_BY_DEFAULT);
  
- BASE_FEATURE(kSeparateDefaultAndPinPrompt, base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE_PARAM(int,
-@@ -247,12 +247,7 @@ bool IsTabGroupHoverCardsEnabled() {
+ BASE_FEATURE(kSeparateDefaultAndPinPrompt,
+ #if BUILDFLAG(IS_WIN)
+@@ -239,12 +239,7 @@ bool IsTabGroupHoverCardsEnabled() {
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
  BASE_FEATURE(kTabHoverCardImages,
@@ -32,5 +32,5 @@ index b41ed22c0ab92738b1b1fc52347e58cc047e55b6..a1e894cc7ab0dcee80f37e299441be90
 -);
 +base::FEATURE_DISABLED_BY_DEFAULT);
  
- BASE_FEATURE(kTabStripNewTabButtonFlickerFix, base::FEATURE_ENABLED_BY_DEFAULT);
+ BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/devtools/features.cc b/chrome/browser/devtools/features.cc
-index 5af5dcc1cc92abe579d72e9c2ffa88181413991d..31177470bb7a38d938c0c730319aadd94ce2de39 100644
+index 293600f56aab94767fb2a75c6abfced7b49d4c34..8d101dd8ee94fdff5906f9b8c07367bd45287abe 100644
 --- a/chrome/browser/devtools/features.cc
 +++ b/chrome/browser/devtools/features.cc
 @@ -11,7 +11,13 @@ namespace features {
@@ -18,7 +18,7 @@ index 5af5dcc1cc92abe579d72e9c2ffa88181413991d..31177470bb7a38d938c0c730319aadd9
      &kDevToolsConsoleInsights, "aida_model_id", /*default_value=*/""};
  const base::FeatureParam<double> kDevToolsConsoleInsightsTemperature{
 @@ -116,7 +122,7 @@ BASE_FEATURE(kDevToolsAiAssistanceStorageAgent,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+              base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Whether the DevTools AI Code Completion is enabled.
 -BASE_FEATURE(kDevToolsAiCodeCompletion, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -35,7 +35,7 @@ index 5af5dcc1cc92abe579d72e9c2ffa88181413991d..31177470bb7a38d938c0c730319aadd9
  const base::FeatureParam<std::string> kDevToolsAiCodeGenerationModelId{
      &kDevToolsAiCodeGeneration, "aida_model_id",
      /*default_value=*/""};
-@@ -175,7 +181,7 @@ BASE_FEATURE(kDevToolsAiGeneratedTimelineLabels,
+@@ -170,7 +176,7 @@ BASE_FEATURE(kDevToolsAiGeneratedTimelineLabels,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Whether the DevTools AI generated annotation labels in timeline are enabled.
@@ -44,7 +44,7 @@ index 5af5dcc1cc92abe579d72e9c2ffa88181413991d..31177470bb7a38d938c0c730319aadd9
  
  // Whether DevTools drawer can be toggled to vertical orientation.
  BASE_FEATURE(kDevToolsVerticalDrawer, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -214,7 +220,7 @@ BASE_FEATURE(kDevToolsAcceptDebuggingConnections,
+@@ -209,7 +215,7 @@ BASE_FEATURE(kDevToolsAcceptDebuggingConnections,
  BASE_FEATURE(kDevToolsShowPolicyDialog, base::FEATURE_ENABLED_BY_DEFAULT);
  
  BASE_FEATURE(kDevToolsAiAssistanceContextSelectionAgent,
