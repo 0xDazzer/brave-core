@@ -16,6 +16,13 @@ import depotTools from './depotTools.js'
 import syncUtil from './syncUtils.js'
 import * as Log from './log.ts'
 import { isCI } from './ciDetect.ts'
+import type {
+  BuildDirectoryOption,
+  TargetConfigOptions,
+  GnArgsOptions,
+  GnGenOptions,
+  NinjaOptions,
+} from './buildOptions.ts'
 
 // Use the same filename as for Brave archive.
 const getOutputFilename = (): string => {
@@ -152,7 +159,13 @@ function getChromiumGnArgs(): Record<string, any> {
   return args
 }
 
-function buildChromiumRelease(buildOptions: { force?: boolean } = {}) {
+export default function buildChromiumRelease(
+  buildOptions: BuildDirectoryOption
+    & TargetConfigOptions
+    & GnArgsOptions
+    & GnGenOptions
+    & NinjaOptions & { force?: boolean },
+) {
   if (!isCI && !buildOptions.force) {
     console.error(
       'Warning: the command resets all changes in src/ folder.\n'
@@ -217,5 +230,3 @@ function buildChromiumRelease(buildOptions: { force?: boolean } = {}) {
     chromiumConfig.processArtifacts()
   })
 }
-
-export default buildChromiumRelease

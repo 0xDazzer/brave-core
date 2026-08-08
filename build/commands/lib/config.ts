@@ -12,6 +12,13 @@ import EnvConfig from './envConfig.ts'
 import * as Log from './log.ts'
 import util from './util.js'
 import { isCI, isTeamcity } from './ciDetect.ts'
+import type {
+  BuildDirectoryOption,
+  TargetConfigOptions,
+  GnArgsOptions,
+  GnGenOptions,
+  NinjaOptions,
+} from './buildOptions.ts'
 
 type ExecOptions = {
   env: NodeJS.ProcessEnv
@@ -20,6 +27,13 @@ type ExecOptions = {
   continueOnFail?: boolean
   onStdOutLine?: (line: string) => void
   onStdErrLine?: (line: string) => void
+}
+
+type ExtraUpdateOptions = {
+  build_config?: string | undefined
+  target_cpu?: string | undefined
+  use_libfuzzer?: boolean | undefined
+  gclient_verbose?: boolean | undefined
 }
 
 const validTargetOSValues = ['android', 'ios', 'linux', 'mac', 'win'] as const
@@ -462,14 +476,21 @@ export class Config {
     return path.join(this.cacheDir, name)
   }
 
-  updateInternal(options) {
+  updateInternal(
+    options: BuildDirectoryOption
+      & TargetConfigOptions
+      & GnArgsOptions
+      & GnGenOptions
+      & NinjaOptions
+      & ExtraUpdateOptions,
+  ) {
     if (options.universal) {
       this.targetArch = 'arm64'
       this.isUniversalBinary = true
     }
 
     if (options.target_cpu) {
-      options.target_arch = options.target_cpu
+      options.target_arch = options.target_cpu as any
     }
 
     if (options.target_arch === 'x86') {
@@ -478,6 +499,8 @@ export class Config {
     } else if (options.target_arch === 'ia32') {
       this.targetArch = 'x86'
       this.gypTargetArch = options.target_arch
+    } else if (options.target_arch === 'host_cpu') {
+      this.targetArch = process.arch
     } else if (options.target_arch) {
       this.targetArch = options.target_arch
     }
@@ -489,6 +512,8 @@ export class Config {
         this.targetOS = 'mac'
       } else if (options.target_os === 'windows') {
         this.targetOS = 'win'
+      } else if (options.target_os === 'host_os') {
+        this.targetOS = this.hostOS
       } else {
         this.targetOS = options.target_os
       }
@@ -540,9 +565,7 @@ export class Config {
       this.force_gn_gen = false
     }
 
-    if (options.C) {
-      this.#outputDir = options.C
-    }
+    this.applyBuildDirectoryOption(options)
 
     if (options.channel) {
       this.channel = options.channel
@@ -678,11 +701,24 @@ export class Config {
     assert(!isCI)
   }
 
-  update(options) {
+  update(
+    options: BuildDirectoryOption
+      & TargetConfigOptions
+      & GnArgsOptions
+      & GnGenOptions
+      & NinjaOptions
+      & ExtraUpdateOptions,
+  ) {
     if (this.use_no_gn_gen) {
       this.fromGnArgs(options)
     } else {
       this.updateInternal(options)
+    }
+  }
+
+  applyBuildDirectoryOption(options: BuildDirectoryOption) {
+    if (options.C) {
+      this.#outputDir = options.C
     }
   }
 

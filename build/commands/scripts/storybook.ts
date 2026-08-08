@@ -10,20 +10,23 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { Option, program } from 'commander'
+import { Command, Option } from 'commander'
 import { isCI } from '../lib/ciDetect.ts'
-import { createBuildConfigArgument } from '../lib/commandsUtils.ts'
 import config from '../lib/config.ts'
 import util from '../lib/util.js'
+import {
+  addBuildConfigArgument,
+  addBuildDirectoryOption,
+  addTargetConfigOptions,
+} from '../lib/buildOptions.ts'
 
-program
+new Command()
   .description(
     'Build Storybook generated deps, then run Storybook (dev or static build)',
   )
-  .addArgument(createBuildConfigArgument())
-  .option('-C <build_dir>', 'build directory, relative to out/ or absolute')
-  .option('--target_arch <target_arch>', 'target architecture')
-  .option('--target_os <target_os>', 'target OS')
+  .apply(addBuildConfigArgument)
+  .apply(addBuildDirectoryOption)
+  .apply(addTargetConfigOptions)
   .addOption(
     new Option('--command <command>', 'Storybook command')
       .choices(['build', 'dev'])
@@ -32,11 +35,7 @@ program
   .option('-B, --build_deps', 'build Storybook GN deps')
   .allowExcessArguments(true)
   .allowUnknownOption(true)
-  .action(async (buildConfig, options) => {
-    if (buildConfig) {
-      config.buildConfig = buildConfig
-    }
-
+  .action(async (buildConfig, options, program) => {
     const buildConfigProvided =
       buildConfig !== undefined
       || options.C !== undefined
@@ -47,7 +46,7 @@ program
       // If no build config was provided, use the build output path from
       // guessConfig.js to set the build directory.
       await import('../lib/guessConfig.js').then(({ outputPath }) => {
-        options.C = outputPath
+        config.applyBuildDirectoryOption({ C: outputPath })
       })
     }
 

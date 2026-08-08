@@ -7,12 +7,22 @@ import config from './config.ts'
 import util from './util.js'
 import branding from './branding.js'
 import * as buildUtils from './buildUtils.ts'
+import type {
+  BuildDirectoryOption,
+  TargetConfigOptions,
+  GnArgsOptions,
+  GnGenOptions,
+  NinjaOptions,
+} from './buildOptions.ts'
 
-const build = async (
-  buildConfig = config.defaultBuildConfig,
-  options: Record<string, unknown> = {},
-) => {
-  config.buildConfig = buildConfig
+export default async function build(
+  _buildConfig: string | undefined,
+  options: BuildDirectoryOption
+    & TargetConfigOptions
+    & GnArgsOptions
+    & GnGenOptions
+    & NinjaOptions,
+) {
   config.update(options)
   buildUtils.checkVersionsMatch()
 
@@ -34,5 +44,3 @@ const build = async (
     await util.buildTargets()
   }
 }
-
-export default build

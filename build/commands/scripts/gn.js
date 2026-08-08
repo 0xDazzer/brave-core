@@ -6,11 +6,15 @@
 // Check environment before doing anything.
 import '../lib/checkEnvironment.js'
 
-import { program } from 'commander'
 import config from '../lib/config.ts'
 import util from '../lib/util.js'
+import { Command } from 'commander'
+import {
+  addBuildDirectoryOption,
+  addTargetConfigOptions,
+} from '../lib/buildOptions.ts'
 
-program
+new Command()
   .description(
     [
       'Run a GN command in the output directory selected by a build config and target options.',
@@ -24,20 +28,12 @@ program
       '  gn refs Component //brave/browser',
     ].join('\n'),
   )
+  .apply(addBuildDirectoryOption)
+  .apply(addTargetConfigOptions)
   .argument('<gn_command>', 'GN command to run.')
   .argument(
     '[build_config_or_gn_args...]',
     'optional build config followed by GN args; if omitted or the first value starts with "-", the default build config is used.',
-  )
-  .option('-C <build_dir>', 'override build dir; absolute or relative to out/')
-  .option('--target_os <target_os>', 'target OS used to select the build dir')
-  .option(
-    '--target_arch <target_arch>',
-    'target architecture used to select the build dir',
-  )
-  .option(
-    '--target_environment <target_environment>',
-    'target environment used to select the build dir (device, catalyst, simulator)',
   )
   .allowUnknownOption(true)
   .helpOption(false)

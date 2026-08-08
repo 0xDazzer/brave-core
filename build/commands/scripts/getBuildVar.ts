@@ -6,9 +6,13 @@
 // Check environment before doing anything.
 import '../lib/checkEnvironment.js'
 
-import { Argument, program } from 'commander'
-import { createBuildConfigArgument } from '../lib/commandsUtils.ts'
+import { Argument, Command } from 'commander'
 import config, { type Config } from '../lib/config.ts'
+import {
+  addBuildConfigArgument,
+  addBuildDirectoryOption,
+  addTargetConfigOptions,
+} from '../lib/buildOptions.ts'
 
 const allowedBuildVars = {
   output_dir: 'outputDir',
@@ -16,22 +20,19 @@ const allowedBuildVars = {
 
 type BuildVar = keyof typeof allowedBuildVars
 
-program
+new Command()
   .description('Print a build config variable for the given build config')
   .addArgument(
     new Argument('<variable>', 'build config variable to print').choices(
       Object.keys(allowedBuildVars) as BuildVar[],
     ),
   )
-  .addArgument(createBuildConfigArgument())
-  .option('-C <build_dir>', 'build directory, relative to out/ or absolute')
-  .option('--target_arch <target_arch>', 'target architecture')
-  .option('--target_os <target_os>', 'target OS')
-  .option('--target_environment <target_environment>', 'target environment')
+  .apply(addBuildConfigArgument)
+  .apply(addBuildDirectoryOption)
+  .apply(addTargetConfigOptions)
   .allowExcessArguments(true)
   .allowUnknownOption(true)
-  .action(async (variable, buildConfig, options) => {
-    config.buildConfig = buildConfig || config.defaultBuildConfig
+  .action(async (variable, _buildConfig, options) => {
     config.update(options)
 
     const value = config[allowedBuildVars[variable]]
