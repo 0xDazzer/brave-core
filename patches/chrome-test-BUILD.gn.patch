@@ -1,5 +1,5 @@
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
-index 9e2dc913343f72fa11c257659e7360aa9035e647..8ca0916829cc31e6e8417db4aa20f26d1b107cf8 100644
+index 9e2dc913343f72fa11c257659e7360aa9035e647..996222731b86913336914035e5de448ac32b0660 100644
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
 @@ -667,6 +667,7 @@ static_library("test_support") {
@@ -18,3 +18,11 @@ index 9e2dc913343f72fa11c257659e7360aa9035e647..8ca0916829cc31e6e8417db4aa20f26d
  
    if (enable_devtools_frontend) {
      deps += [ "//chrome/browser/ui/webui/devtools:unit_tests" ]
+@@ -9996,6 +9998,7 @@ if (!is_android && !is_chromeos_device) {
+       "//ui/views",
+       "//ui/web_dialogs:test_support",
+     ]
++    deps += [ "//brave/test:browser_test_support" ]
+ 
+     if (!is_android && !is_chromeos) {
+       deps += [ "//chrome/browser/ui/webui/default_browser:pixel_tests" ]
