@@ -1052,6 +1052,10 @@ source_set("ui") {
 
   if (enable_brave_talk) {
     deps += [ "//brave/components/brave_talk" ]
+
+    if (toolkit_views) {
+      deps += [ "//brave/browser/ui/views/side_panel/brave_talk" ]
+    }
   }
 
   if (enable_web_discovery_native) {

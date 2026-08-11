@@ -724,7 +724,11 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       break;
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
     case IDC_SHOW_BRAVE_TALK:
+#if defined(TOOLKIT_VIEWS)
+      brave::ToggleSidePanel(&*browser_, SidePanelEntryId::kBraveTalk);
+#else
       brave::ShowBraveTalk(&*browser_);
+#endif
       break;
 #endif
     case IDC_TOGGLE_SHIELDS:
