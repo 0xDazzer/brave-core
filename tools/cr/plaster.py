@@ -11,6 +11,7 @@ import argparse
 import ast
 from dataclasses import dataclass, field
 import hashlib
+import itertools
 import logging
 import mmap
 from pathlib import Path, PurePath
@@ -23,7 +24,7 @@ import subprocess
 import sys
 import textwrap
 from types import MappingProxyType
-from typing import ClassVar, Final
+from typing import Callable, ClassVar, Final
 
 from rich.markdown import Markdown
 import yaml
@@ -384,6 +385,29 @@ class PatchinfoBuilder:
         self.patchinfo.save_if_changed(content)
 
 
+@dataclass(frozen=True)
+class BlankForParseOptions:
+    """Which `AstRewriter._prepare_cxx_for_parse` passes are enabled.
+
+    Backs the two independent, per-file opt-in flags -- `macros`
+    (`blank_macros_for_ast_parsing`) and `string_adjacent_macros`
+    (`blank_string_adjacent_macros_for_ast_parsing`) -- bundled into one value
+    so the many `Rewriter.apply` overrides that merely forward this along
+    (most of them do nothing else with it) keep a single parameter rather
+    than growing one per flag.
+    """
+
+    # Blanks class-head export macros and preprocessor conditionals.
+    macros: bool = False
+
+    # Blanks a macro/identifier directly adjacent to a string literal.
+    string_adjacent_macros: bool = False
+
+    def __bool__(self) -> bool:
+        """True if any pass is enabled, i.e. parsing needs preparation at all."""
+        return self.macros or self.string_adjacent_macros
+
+
 class Rewriter(abc.ABC):
     """A single transformation applied to a plaster's target file.
 
@@ -409,12 +433,14 @@ class Rewriter(abc.ABC):
     HELP: ClassVar[str] = ''
 
     @abc.abstractmethod
-    def apply(self,
-              contents: str,
-              *,
-              count: int,
-              description: str,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         """Transform `contents`, returning (new_contents, validation_errors).
 
         `count` is the entry's `count:` (default 1, `0` meaning "one or more").
@@ -422,8 +448,9 @@ class Rewriter(abc.ABC):
         the expected number of matches. A composed rewriter may instead give
         each of its operations its own expectation. `errors` is the list of
         human-readable count/validation failures (empty when the entry applied
-        as expected). `blank_for_parse` is the file-wide
-        `blank_macros_for_ast_parsing` flag used by AST rewriters.
+        as expected). `blank_for_parse` bundles the file-wide
+        `blank_macros_for_ast_parsing` / `blank_string_adjacent_macros_for_ast_parsing`
+        flags used by AST rewriters.
         """
 
     @classmethod
@@ -452,8 +479,11 @@ class Rewriter(abc.ABC):
 
 
 # The file-wide plaster keys allowed at the top level of a YAML plaster.
-_TOP_LEVEL_KEYS: Final = frozenset(
-    {'substitutions', 'blank_macros_for_ast_parsing'})
+_TOP_LEVEL_KEYS: Final = frozenset({
+    'substitutions',
+    'blank_macros_for_ast_parsing',
+    'blank_string_adjacent_macros_for_ast_parsing',
+})
 
 # Target-source suffixes plaster treats as C++. `blank_macros_for_ast_parsing`
 # blanks constructs for the tree-sitter C++ parser, so it is only meaningful for
@@ -474,9 +504,14 @@ class PlasterSpec:
     # The `substitutions:` entries, in order.
     substitutions: list[Substitution]
 
-    # Indicates to the AST-rewriter that it needs to blank all cxx preprocessor
-    # directives that can interfere with parsing.
+    # Indicates to the AST-rewriter that it needs to blank cxx class-head
+    # export macros and preprocessor conditionals that can interfere with
+    # parsing.
     blank_macros_for_ast_parsing: bool = False
+
+    # Indicates to the AST-rewriter that it needs to blank a cxx macro or bare
+    # identifier directly adjacent to a string literal.
+    blank_string_adjacent_macros_for_ast_parsing: bool = False
 
 
 @dataclass(frozen=True)
@@ -497,10 +532,12 @@ class Substitution:
     # The rewriter this entry composes; `apply` delegates to it.
     rewriter: Rewriter
 
-    def apply(self,
-              contents: str,
-              *,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         """Apply the composed rewriter, returning (new_contents, errors).
         """
         return self.rewriter.apply(contents,
@@ -558,10 +595,16 @@ class Substitution:
                              ', '.join(repr(k)
                                        for k in unknown) + '; allowed: ' +
                              ', '.join(sorted(_TOP_LEVEL_KEYS)))
-        blank_for_parse = data.get('blank_macros_for_ast_parsing', False)
-        if not isinstance(blank_for_parse, bool):
+        blank_macros = data.get('blank_macros_for_ast_parsing', False)
+        if not isinstance(blank_macros, bool):
             raise ValueError(
                 '`blank_macros_for_ast_parsing` must be a boolean')
+        blank_string_adjacent_macros = data.get(
+            'blank_string_adjacent_macros_for_ast_parsing', False)
+        if not isinstance(blank_string_adjacent_macros, bool):
+            raise ValueError(
+                '`blank_string_adjacent_macros_for_ast_parsing` must be a '
+                'boolean')
         raw = data.get('substitutions')
         if raw is None:
             raise ValueError(
@@ -574,7 +617,9 @@ class Substitution:
             )
         return PlasterSpec(
             substitutions=[Substitution._from_item(entry) for entry in raw],
-            blank_macros_for_ast_parsing=blank_for_parse)
+            blank_macros_for_ast_parsing=blank_macros,
+            blank_string_adjacent_macros_for_ast_parsing=(
+                blank_string_adjacent_macros))
 
     @staticmethod
     def _from_item(data: object) -> Substitution:
@@ -775,12 +820,14 @@ class Regex(Rewriter):
         self._replace = replace
         self._re_flags = re_flags
 
-    def apply(self,
-              contents: str,
-              *,
-              count: int,
-              description: str,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         del description  # Only the count matters for the regex diagnostic.
         del blank_for_parse  # Text substitution never parses; nothing to relax.
         # `count=0` here means "replace every match"; how many were expected is
@@ -907,12 +954,14 @@ class _AstGrepRewriter(Rewriter):
                       MatchExpectation.from_count(count))
         ]
 
-    def apply(self,
-              contents: str,
-              *,
-              count: int,
-              description: str,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         engine = AstRewriter(RewritersEval.load(),
                              contents,
                              blank_for_parse=blank_for_parse)
@@ -1522,12 +1571,14 @@ class AddToProtected(_AstGrepRewriter):
         self._class_name = class_name
         self._code = code
 
-    def apply(self,
-              contents: str,
-              *,
-              count: int,
-              description: str,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         # The code is inserted exactly once either in an existing protected
         # section or in a new one created just before a private section. Each
         # placement is indented to the anchor's real column (Chromium members
@@ -1638,12 +1689,14 @@ class AddToPublic(_AstGrepRewriter):
         self._class_name = class_name
         self._code = code
 
-    def apply(self,
-              contents: str,
-              *,
-              count: int,
-              description: str,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         # The code is appended exactly once, either just before the section
         # that follows public or, when public is last, before the closing brace.
         # Each placement is indented to the anchor's real column so a nested
@@ -1811,12 +1864,14 @@ class AddEnumEntries(_AstGrepRewriter):
         self._entries = entries
         self._max_value = max_value
 
-    def apply(self,
-              contents: str,
-              *,
-              count: int,
-              description: str,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         # The insertion happens exactly once, either above the declared
         # max-value entry or after the enum's current last entry. Both
         # placements anchor on that last entry, so the new entries take its
@@ -2040,11 +2095,15 @@ class PlasterFile:
         if suffix == '.yaml':
             doc = Substitution.from_yaml(info.plaster_contents)
             is_cxx = _is_cxx_source(self.path)
-            if doc.blank_macros_for_ast_parsing and not is_cxx:
-                raise ValueError(
-                    '`blank_macros_for_ast_parsing` is only supported for C++ '
-                    f'sources (in {self.path})')
             if not is_cxx:
+                if doc.blank_macros_for_ast_parsing:
+                    raise ValueError(
+                        '`blank_macros_for_ast_parsing` is only supported for '
+                        f'C++ sources (in {self.path})')
+                if doc.blank_string_adjacent_macros_for_ast_parsing:
+                    raise ValueError(
+                        '`blank_string_adjacent_macros_for_ast_parsing` is '
+                        f'only supported for C++ sources (in {self.path})')
                 for substitution in doc.substitutions:
                     if substitution.rewriter.source_language() == 'cxx':
                         raise ValueError(
@@ -2054,6 +2113,10 @@ class PlasterFile:
             raise ValueError(f'Unsupported plaster file extension: {suffix}')
         contents = repository.chromium.read_file(info.source)
         errors = []
+        blank_for_parse = BlankForParseOptions(
+            macros=doc.blank_macros_for_ast_parsing,
+            string_adjacent_macros=(
+                doc.blank_string_adjacent_macros_for_ast_parsing))
 
         try:
             for substitution in doc.substitutions:
@@ -2061,7 +2124,7 @@ class PlasterFile:
                 # composed rewriters) and reports any failures; we just attach
                 # the file being patched.
                 contents, sub_errors = substitution.apply(
-                    contents, blank_for_parse=doc.blank_macros_for_ast_parsing)
+                    contents, blank_for_parse=blank_for_parse)
                 errors.extend(f'{error} in {self.path}'
                               for error in sub_errors)
 
@@ -2681,15 +2744,57 @@ class AstRewriter:
     _CXX_CONDITIONAL_RE = re.compile(
         r'(?m)^[ \t]*#[ \t]*(?:if|ifdef|ifndef|elif|else|endif)\b.*$')
 
-    def __init__(self,
-                 rewriters: RewritersEval,
-                 content: str,
-                 *,
-                 blank_for_parse: bool = False):
+    # Any preprocessor directive line, conditional or not (`#define`,
+    # `#include`, `#pragma`, ...). The macro-adjacent-to-string-literal
+    # regexes below are expression-level heuristics that do not apply to
+    # directive syntax (e.g. `#define FOO "bar"` is a name, not a macro
+    # touching a string literal), so matches on these lines are skipped; see
+    # `_blank_outside_opaque_spans`.
+    _CXX_DIRECTIVE_LINE_RE = re.compile(r'(?m)^[ \t]*#.*$')
+
+    # A raw string literal (`R"(...)"`, optionally `u8`/`u`/`U`/`L`-prefixed),
+    # matched with its real termination rule: the same delimiter closing
+    # `)delim"`, via a backreference, rather than the next `"`. Its content
+    # may contain unescaped `"` characters that the plain-string-literal
+    # regex below would misread as a closing quote, spuriously pairing them
+    # with an unrelated later quote and corrupting the content in between.
+    # Skipped like a directive line; see `_blank_outside_opaque_spans`.
+    _CXX_RAW_STRING_RE = re.compile(
+        r'(?:u8|u|U|L)?R"([^"\\()\s]{0,16})\(.*?\)\1"', re.DOTALL)
+
+    # A plain, unprefixed string literal, deliberately not preceded by an
+    # identifier character: this excludes encoding-prefixed literals
+    # (`u8"..."`, `L"..."`, ...) from matching here, since a real one is
+    # already excluded wholesale by `_CXX_RAW_STRING_RE` above when raw, and
+    # otherwise is simply not a form the macro-adjacent-string idiom this
+    # guards against (`STRINGIZE`/version-string macros) is known to use.
+    _CXX_STRING_LIT = r'(?<![A-Za-z0-9_])"(?:[^"\\]|\\.)*"'
+
+    # A bare identifier with an optional single-level call, e.g.
+    # `SKIA_COMMIT_HASH` or `STRINGIZE(SK_MILESTONE)`.
+    _CXX_MACRO_TOKEN = r'[A-Za-z_]\w*(?:\([^()]*\))?'
+
+    # A string literal directly followed by a bare identifier/call, with only
+    # whitespace between them, e.g. `"Skia/" STRINGIZE(SK_MILESTONE)`. Used by
+    # `_prepare_cxx_for_parse`.
+    _CXX_MACRO_AFTER_STRING_RE = re.compile(
+        f'({_CXX_STRING_LIT})([ \\t]+)({_CXX_MACRO_TOKEN})')
+
+    # The mirror image: a bare identifier/call directly followed by a string
+    # literal, e.g. `SKIA_COMMIT_HASH " "`. Used by `_prepare_cxx_for_parse`.
+    _CXX_MACRO_BEFORE_STRING_RE = re.compile(
+        f'({_CXX_MACRO_TOKEN})([ \\t]+)({_CXX_STRING_LIT})')
+
+    def __init__(
+        self,
+        rewriters: RewritersEval,
+        content: str,
+        *,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()):
         self._rewriters = rewriters
         self._source = content
-        # When set, blank constructs tree-sitter cannot parse before matching
-        # (see `_prepare_cxx_for_parse`). Off by default. Opt-in per file.
+        # Which blanking passes to run before matching (see
+        # `_prepare_cxx_for_parse`). Both off by default. Opt-in per file.
         self._blank_for_parse = blank_for_parse
 
     @property
@@ -2700,7 +2805,10 @@ class AstRewriter:
     def _prepare_cxx_for_parse(self) -> str:
         """Normalise C++ source for tree-sitter parsing
 
-        Two constructs are handled:
+        Two independent passes, each gated by its own flag on
+        `self._blank_for_parse` (a `BlankForParseOptions`):
+
+        `macros` handles two constructs:
 
         - A class-head export macro (`class MODULES_EXPORT Foo`): tree-sitter
           has no macro definitions, so it reads the macro as the class name and
@@ -2711,17 +2819,74 @@ class AstRewriter:
           node and breaks the class head. Blanking the directive lines, keeping
           the guarded code, makes the head parse.
 
-        Both substitutions only replace characters in place, so every byte
-        offset is preserved. Blanking every conditional file-wide is safe
-        because the caller opts in per file via `blank_macros_for_ast_parsing`,
-        and a directive guarding an alternative definition would leave two
-        matches that the count check flags.
+        `string_adjacent_macros` handles a narrower, separately opted-into
+        construct: a macro directly adjacent to a string literal, with only
+        whitespace between them (`"Skia/" STRINGIZE(SK_MILESTONE) " "
+        SKIA_COMMIT_HASH`). This is valid only once macros that expand to (or
+        stringize into) string literals have run, since raw C++ has no
+        grammar for a bare identifier touching a string literal. Left
+        unblanked, tree-sitter drops the whole expression into an error node,
+        which can swallow everything up to the next construct it can resync
+        on -- observed to corrupt an unrelated `after_function_impl` match
+        many functions later in the same file. Blanking just the
+        identifier/call leaves the adjacent string literals, which
+        concatenate on their own. Skips preprocessor directive lines and raw
+        string literals (`_blank_outside_opaque_spans`), where the same shape
+        (`#define FOO "bar"`, or a raw string's own embedded `"`) is not a
+        macro use.
+
+        Every substitution only replaces characters in place, so every byte
+        offset is preserved. Blanking file-wide is safe because the caller
+        opts in per file via the two flags, and a directive guarding an
+        alternative definition would leave two matches that the count check
+        flags.
         """
-        source = self._EXPORT_MACRO_RE.sub(
-            lambda m: m.group(1) + ' ' * len(m.group(2)) + m.group(3),
-            self._source)
-        return self._CXX_CONDITIONAL_RE.sub(
-            lambda line: ' ' * len(line.group(0)), source)
+        source = self._source
+        if self._blank_for_parse.macros:
+            source = self._EXPORT_MACRO_RE.sub(
+                lambda m: m.group(1) + ' ' * len(m.group(2)) + m.group(3),
+                source)
+            source = self._CXX_CONDITIONAL_RE.sub(
+                lambda line: ' ' * len(line.group(0)), source)
+        if self._blank_for_parse.string_adjacent_macros:
+            source = self._blank_outside_opaque_spans(
+                source, self._CXX_MACRO_AFTER_STRING_RE,
+                lambda m: m.group(1) + m.group(2) + ' ' * len(m.group(3)))
+            source = self._blank_outside_opaque_spans(
+                source, self._CXX_MACRO_BEFORE_STRING_RE,
+                lambda m: ' ' * len(m.group(1)) + m.group(2) + m.group(3))
+        return source
+
+    def _blank_outside_opaque_spans(self, source: str, pattern: re.Pattern,
+                                    repl: Callable[[re.Match], str]) -> str:
+        """Apply `pattern.sub(repl, ...)`, skipping directive lines and raw strings.
+
+        The macro-adjacent-to-string-literal regexes are expression-level
+        heuristics over plain string literals, and two constructs would
+        otherwise confuse them:
+
+        - A directive line (`#define FOO "bar"`) is a name followed by its
+          value, not a macro use touching a string literal.
+        - A raw string's content (`R"(...)"`) may contain unescaped `"`
+          characters that look like plain string literals of their own.
+
+        Both are copied through untouched; `pattern` only ever runs against
+        the source in between.
+        """
+        opaque = sorted(itertools.chain(
+            self._CXX_DIRECTIVE_LINE_RE.finditer(source),
+            self._CXX_RAW_STRING_RE.finditer(source)),
+                        key=lambda m: m.start())
+        pieces = []
+        pos = 0
+        for span in opaque:
+            if span.start() < pos:
+                continue  # Nested in, or overlapping, a span already copied.
+            pieces.append(pattern.sub(repl, source[pos:span.start()]))
+            pieces.append(span.group(0))
+            pos = span.end()
+        pieces.append(pattern.sub(repl, source[pos:]))
+        return ''.join(pieces)
 
     def _locate(self, op: Operation) -> list[AstMatch]:
         """Every match for `op`'s matcher, in source order.
@@ -2733,7 +2898,7 @@ class AstRewriter:
 
         # `_prepare_cxx_for_parse` blanks C++-specific constructs, so it only
         # applies to `cxx.` ops.
-        blank = self._blank_for_parse and op.op_id.startswith('cxx.')
+        blank = bool(self._blank_for_parse) and op.op_id.startswith('cxx.')
         source_for_parse = (self._prepare_cxx_for_parse()
                             if blank else self._source)
         return run_ast_grep(language=language,
@@ -2990,12 +3155,14 @@ class RegexMacro(Rewriter):
         """The `<lang>.` prefix for the op (e.g. `cxx`)."""
         return self.OP_ID.split('.', 1)[0]
 
-    def apply(self,
-              contents: str,
-              *,
-              count: int,
-              description: str,
-              blank_for_parse: bool = False) -> tuple[str, list[str]]:
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions()
+    ) -> tuple[str, list[str]]:
         del description  # Only the count matters for the regex diagnostic.
         del blank_for_parse  # Regex macros run over plain text; nothing to relax.
         engine = RegexMacroEngine(RewritersEval.load(), contents)
