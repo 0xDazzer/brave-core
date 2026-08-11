@@ -132,6 +132,7 @@
 -ComposePopupAutofillDriverTest.*
 -ContentAnnotatorServiceFactoryTest.CreatesServiceWithFlagEnabled
 -ContentAnnotatorTabHelperTest.PropagatesLanguageEvent
+-ContextHubPageHandlerTest.*
 -DigitalIdentityLowRiskOriginsTest.*
 -FindsTabHelperTest.TestOmniboxRecentSearchSuggestionCountThresholdMet
 -HistoryEmbeddingsHandlerTest.*
@@ -160,10 +161,12 @@
 -FirstPartySetsPolicyServiceFactoryTest.OffTheRecordProfile_DistinctAndDisabled
 -FirstPartySetsPolicyServiceTest.*
 
-# These tests fail because we change the default for TOP_LEVEL_STORAGE_ACCESS
+# These tests fail because we change the default for (TOP_LEVEL_)STORAGE_ACCESS
 # to CONTENT_SETTING_BLOCK.
+-HostContentSettingsMapTest.DeleteStorageAccessRwsGrantsOnStartup
 -TopLevelStorageAccessPermissionContextAPIWithFirstPartySetsTest.ImplicitGrant_AutograntedWithinFPS
 -TopLevelStorageAccessPermissionContextAPIWithFirstPartySetsTest.ImplicitGrant_CrossSiteFrameQueryStillAsk
+
 
 # This test fails because tab_next_close_button->GetBoundsInScreen().Contains(tab_center)
 # returns false instead of true
@@ -173,7 +176,10 @@
 # These tests fail because Brave overrides how underlines are drawn for tab
 # groups
 -TabContainerTest.GroupUnderlineBasics
+-TabContainerTest.GroupUnderlineHiddenInFocusMode
+-TabContainerTest.MultipleGroupsUnderlineHiddenInFocusMode
 -TabGroupViewsTest.UnderlineBoundsWhenTabsAreNotVisible
+-TabGroupViewsTest.UnderlineHiddenInFocusMode
 
 # This test is disabled as we have our own ink drop configs.
 -ToolbarInkDropUtilTest.ConfigureInkDropTest
@@ -267,12 +273,14 @@
 -AccountExtensionTrackerUnitTest.ExtensionSyncDisabledWhileSignedIn
 -AccountsPolicyManagerTest.ClearProfileWhenSigninAndSignoutNotAllowed
 -ActorTaskListBubbleControllerTest.ShowBubble*
+-ActorTaskListBubbleTest.*
 -All/DiceResponseHandlerParamTest.Signin*/*
 -All/SigninUtilHistorySyncOptinForManagedSettingsTest.*
 -AppMenuModelTest.ProfileSyncOnTest
 -AvatarButtonPromoManagerTest.SigninPromoHasLastExternalEventTimeCheck
 -AvatarButtonPromoManagerTest.SigninPromoSupportIndependantProfileAndAccount*
 -BrowserSigninDetectorServiceTest.LateObservation
+-ChromePaymentsAutofillClientTest.ShowPaymentsChurnedUsersUI_WithAccountInfo
 -ConnectorsServiceRealTimeURLIdentifierTest.ReturnsCorrectIdentifier/*
 -ContextualSearchboxHandlerSignedInTestTabsTest.GetRecentTabs_SetsShowInRecentTabChip
 -ContextualTasksEligibilityManagerTest.*
@@ -295,6 +303,8 @@
 -ExtensionLocalDataBatchUploaderTest.TriggerLocalDataMigrationForItems
 -ExtensionSyncServiceTransportModeTest.AccountExtensionTypeChangesWithSync
 -ExtensionSyncServiceTransportModeTest.OnlySyncAccountExtensions
+-NotebooksEligibilityServiceFactoryTest.FeatureEnabledCreatesService
+-NotebooksServiceFactoryTest.FeatureEnabledUsesRealService
 -OpportunisticKeyRetrievalEnclaveManagerTest.StoringOpportunisticallyRetrievedKeyAfterSignInOfMatchingAccount
 -PeopleHandlerDiceTest.RecordSigninOffered
 -PeopleHandlerDiceTest.StoredAccountsList
@@ -679,6 +689,7 @@
 
 # These tests fail because we disable kAimEnabled.
 -AimEligibilityRefreshNavigationThrottleTest.FetchEligibilityOnAimSearchUrl
+-SearchboxHandlerAimEligibilityTest.GetCyclingPlaceholderConfig_AimEligibleReturnsEvergreenPlaceholders
 
 # We added our own page action view but this made metrics code related to the
 # page action fails. In order to addressed that we scrubbed out metrics code and
