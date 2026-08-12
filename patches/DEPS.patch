@@ -1,8 +1,8 @@
 diff --git a/DEPS b/DEPS
-index 2a1aeea2666e6c90f04290f1f23b1ad79a47c296..e34d9c16e9d95abc0af58d47ae49fbc951ea5664 100644
+index 867e4bd5f67c731fae6ae95c7c0261cf3875f229..c10926bd2a2d60fb5b7a960c66f7d027c602e0d0 100644
 --- a/DEPS
 +++ b/DEPS
-@@ -4375,7 +4375,7 @@ hooks = [
+@@ -4438,7 +4438,7 @@ hooks = [
      # Update the Mac toolchain if necessary.
      'name': 'mac_toolchain',
      'pattern': '.',
