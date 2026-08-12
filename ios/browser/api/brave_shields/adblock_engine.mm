@@ -5,6 +5,11 @@
 
 #include "brave/ios/browser/api/brave_shields/adblock_engine.h"
 
+#include "base/apple/foundation_util.h"
+#include "base/compiler_specific.h"
+#include "base/containers/span.h"
+#include "base/files/file_path.h"
+#include "base/files/file_util.h"
 #include "base/strings/sys_string_conversions.h"
 #include "brave/base/apple/foundation_util.h"
 #include "brave/components/brave_shields/core/common/adblock/rs/src/lib.rs.h"
@@ -188,7 +193,7 @@ class AdblockEngineBox final {
   return adblock_engine->deserialize(vecData);
 }
 
-- (nullable NSData*)serialize:(NSError**)error {
+- (BOOL)serializeToFileURL:(NSURL*)fileURL error:(NSError**)error {
   auto result = adblock_engine->serialize();
 
   if (result.empty()) {
@@ -197,10 +202,26 @@ class AdblockEngineBox final {
           [[self class] adblockErrorForKind:adblock::ResultKind::AdblockError
                                     message:"Failed to serialize data"];
     }
-    return nil;
+    return NO;
   }
 
-  return [NSData dataWithBytes:result.data() length:result.size()];
+  // SAFETY: `rust::Vec` is a contiguous buffer, so its data pointer and size
+  // always describe a valid range.
+  const auto span = UNSAFE_BUFFERS(base::span(result.data(), result.size()));
+
+  const base::FilePath path = base::apple::NSURLToFilePath(fileURL);
+  if (!base::WriteFile(path, span)) {
+    // Don't leave a partially written file behind
+    base::DeleteFile(path);
+    if (error) {
+      *error = [[self class]
+          adblockErrorForKind:adblock::ResultKind::AdblockError
+                      message:"Failed to write serialized data to file"];
+    }
+    return NO;
+  }
+
+  return YES;
 }
 
 - (bool)useResources:(NSString*)resources {

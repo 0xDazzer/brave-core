@@ -80,8 +80,13 @@ OBJC_EXPORT
 /// Deserializes a previously serialized data file list.
 - (bool)deserialize:(NSData*)data NS_SWIFT_NAME(deserialize(data:));
 
-/// Serializes the engine to a data file list.
-- (nullable NSData*)serialize:(NSError**)error;
+/// Serializes the engine to a data file list at the given file URL, replacing
+/// any file already at that location.
+///
+/// Writing directly to disk avoids holding a second copy of the serialized
+/// engine in memory, which can be substantial for large filter lists.
+- (BOOL)serializeToFileURL:(NSURL*)fileURL
+                     error:(NSError**)error NS_SWIFT_NAME(serialize(to:));
 
 /// Uses a list of `Resource`s from JSON format
 - (bool)useResources:(NSString*)resources;
