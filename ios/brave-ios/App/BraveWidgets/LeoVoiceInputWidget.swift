@@ -48,19 +48,31 @@ private struct LeoVoiceInputView: View {
           "\(AppURLScheme.appURLScheme)://shortcut?path=\(WidgetShortcut.braveLeoVoiceInput.rawValue)"
       )!,
       label: {
-        VStack(spacing: 8) {
+        VStack {
+          HStack {
+            Spacer()
+            Image("brave-icon-no-bg")
+              .resizable()
+              .widgetAccentedRenderingModeFullColor()
+              .aspectRatio(contentMode: .fit)
+              .frame(height: 24)
+              .unredacted()
+          }
+          Spacer()
           WidgetShortcut.braveLeoVoiceInput.image
             .imageScale(.large)
             .font(.system(size: 28))
           Text(Strings.Widgets.braveLeoVoiceInput)
             .font(.system(size: 13, weight: .semibold))
             .multilineTextAlignment(.center)
+          Spacer()
         }
+        .padding()
+        .frame(maxWidth: .infinity)
+        .widgetBackground { Color(UIColor(braveSystemName: .pageBackground)) }
         .foregroundColor(Color(braveSystemName: .textPrimary))
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     )
-    .widgetBackground { Color(UIColor(braveSystemName: .containerHighlight)) }
   }
 }
 
