@@ -8,7 +8,6 @@ substitutions:
       Set the chooser bubble's footnote view once construction has set up
       device_chooser_content_view_.
     after_function_impl:
-      function_name:
-        ChooserBubbleUiViewDelegate::ChooserBubbleUiViewDelegate
+      function_name: ChooserBubbleUiViewDelegate::ChooserBubbleUiViewDelegate
       code: |-
         SetFootnoteView(device_chooser_content_view_->CreateFootnoteView(browser));
