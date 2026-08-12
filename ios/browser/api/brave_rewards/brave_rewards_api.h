@@ -160,6 +160,11 @@ OBJC_EXPORT
 - (void)allContributions:
     (void (^)(NSArray<BraveRewardsContributionInfo*>* contributions))completion;
 
+/// Resets the rewards profile, deleting the rewards database and clearing all
+/// rewards preferences. This mirrors the "Reset" option found in the desktop
+/// rewards UI.
+- (void)completeReset:(nullable void (^)(BOOL success))completion;
+
 @property(nonatomic, readonly, copy) NSString* rewardsDatabasePath;
 
 #pragma mark - Preferences
