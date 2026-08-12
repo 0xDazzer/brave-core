@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
-index dbab4cd951bf67dddcce37cf637fa8715d711738..defddd22708212898583d2633cb65a4683b565e6 100644
+index 7ede3327036283774b9a26335a1ef66bd252862c..9c9ea5c2f656e5adefed4bd2f22c4ffe3d03ab00 100644
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -4754,6 +4754,7 @@ const FeatureEntry::FeatureVariation kDictationVariations[] = {
+@@ -4900,6 +4900,7 @@ const FeatureEntry::FeatureVariation kAutofillAiWalletPassBranding2026Variations
  //
  // When adding a new choice, add it to the end of the list.
  const FeatureEntry kFeatureEntries[] = {

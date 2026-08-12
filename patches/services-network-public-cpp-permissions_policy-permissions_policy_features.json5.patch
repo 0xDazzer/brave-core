@@ -1,8 +1,8 @@
 diff --git a/services/network/public/cpp/permissions_policy/permissions_policy_features.json5 b/services/network/public/cpp/permissions_policy/permissions_policy_features.json5
-index cb9d79d91c86275322518d68c2685d404d47fa04..8ef90e2aaef989454760e7337ec0f6cb1964215c 100644
+index 2fd3e650d6fb2530dd2d05bc715af3e4db3b11f4..23927e8c749905721152a37bb7d1173fefa63c93 100644
 --- a/services/network/public/cpp/permissions_policy/permissions_policy_features.json5
 +++ b/services/network/public/cpp/permissions_policy/permissions_policy_features.json5
-@@ -651,6 +651,18 @@
+@@ -653,6 +653,18 @@
        permissions_policy_name: "writer",
        depends_on: ["AIWriterAPI"],
      },

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 28ccd33c17acf053d77243b0750b8d1371772b68..1d56ee8b81fe1e72ee3bb46ce6b4c1c81a870543 100644
+index 09b381e46eb73a59f1825cf2e53f86a094f92aaa..2c7e91ed371e46b19298ef5e37841ace46e5c012 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -313,7 +313,7 @@ void ToolbarView::Init() {
+@@ -314,7 +314,7 @@ void ToolbarView::Init() {
    aura::WindowOcclusionTracker::ScopedPause pause_occlusion;
  #endif
  
@@ -11,7 +11,7 @@ index 28ccd33c17acf053d77243b0750b8d1371772b68..1d56ee8b81fe1e72ee3bb46ce6b4c1c8
    std::unique_ptr<WebUILocationBar> webui_location_bar;
    if (features::IsWebUILocationBarEnabled() &&
        /* TODO(http://crbug.com/470042732): Figure out where we fit in other
-@@ -322,7 +322,7 @@ void ToolbarView::Init() {
+@@ -323,7 +323,7 @@ void ToolbarView::Init() {
        display_mode_ == DisplayMode::kNormal) {
      webui_location_bar = std::make_unique<WebUILocationBar>(browser_, this);
    } else {

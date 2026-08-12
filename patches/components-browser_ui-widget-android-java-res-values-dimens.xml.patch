@@ -1,5 +1,5 @@
 diff --git a/components/browser_ui/widget/android/java/res/values/dimens.xml b/components/browser_ui/widget/android/java/res/values/dimens.xml
-index e977059121b456b8d8430bdf29cd47f5da2fc095..12e7176670ae81df8666b83ea2f19ea52fa70570 100644
+index 7f29b72091376db78355a2a21c4a4f8e0126a99c..6d37de166cca243ac7124304ccf66ecaf52176d4 100644
 --- a/components/browser_ui/widget/android/java/res/values/dimens.xml
 +++ b/components/browser_ui/widget/android/java/res/values/dimens.xml
 @@ -92,7 +92,7 @@ found in the LICENSE file.

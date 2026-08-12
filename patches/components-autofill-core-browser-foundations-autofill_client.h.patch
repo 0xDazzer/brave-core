@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/browser/foundations/autofill_client.h b/components/autofill/core/browser/foundations/autofill_client.h
-index 7d1c32124bc0cb2cd859d3e14eb2cd70c3184cf2..7257ea11b66b32bf4e0b5d9f40798ceda6b30495 100644
+index 62255bb20782a0d6625282308870cc5721b51402..e216ca2174ec7eb4b33fd1aa9e16b9e88a3af3d6 100644
 --- a/components/autofill/core/browser/foundations/autofill_client.h
 +++ b/components/autofill/core/browser/foundations/autofill_client.h
-@@ -908,6 +908,12 @@ class AutofillClient {
+@@ -917,6 +917,12 @@ class AutofillClient {
    // Returns whether the client uses platform-native autofill rather than
    // Chrome's built-in autofill UI/logic.
    virtual bool UsesPlatformAutofill() const = 0;

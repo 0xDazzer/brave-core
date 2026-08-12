@@ -1,8 +1,8 @@
 diff --git a/build/android/gradle/generate_gradle.py b/build/android/gradle/generate_gradle.py
-index a3e1e135f879e1475317c1415308559e3aa1dfa8..66982422d4e9631a3ce267778ab9eac69e449230 100755
+index 17f8edd214295c14ee8e8d0f365dea9dbbb1cb66..52f757c6f4409e2f79e4ce81dc21d8209ad10e4c 100755
 --- a/build/android/gradle/generate_gradle.py
 +++ b/build/android/gradle/generate_gradle.py
-@@ -1115,5 +1115,6 @@ def main():
+@@ -1123,5 +1123,6 @@ def main():
      )
  
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_view.cc b/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
-index 3e4a21b0342f860bd31a23cd5d0985a7d18a705c..4d5019107d66053aee5c5d7f34f3e13cbabc2b05 100644
+index 0f3fd08221bed380650926d7c30754ac3b2fd0b8..95ff43aca65582a84cb28834e9ee40edcb098220 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
 @@ -273,6 +273,8 @@ void TabStripView::OnChildMoved(TabCollectionNode* moved_node) {

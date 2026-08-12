@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
-index 3a6403982e9d2ec33561fed9cc5b1f0be8b6036b..8ddf1f8580b99d43e08654a52193cb9a88f443df 100644
+index d08cbd2bdd2284a719ff146428aa1ccb3b77f657..031ee027a3610571f7b00a8a6112bf33ef06e2a7 100644
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -550,4 +550,5 @@ build_webui("build") {
+@@ -600,4 +600,5 @@ build_webui("build") {
                "$root_gen_dir/chrome/browser/resources/settings_shared/tsc",
                root_build_dir) ]
    }

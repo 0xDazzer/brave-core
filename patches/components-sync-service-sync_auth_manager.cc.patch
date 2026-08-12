@@ -1,8 +1,8 @@
 diff --git a/components/sync/service/sync_auth_manager.cc b/components/sync/service/sync_auth_manager.cc
-index d912cceea96b4cd0447763774e8756088931b597..78cb6173ba64b9f5bd29d787fb32a3dacf3e768f 100644
+index ab56198c45ccaa820349863c1c1b169732fbc8e1..712dd007cac09605c58fbf968bcb596f797d1e28 100644
 --- a/components/sync/service/sync_auth_manager.cc
 +++ b/components/sync/service/sync_auth_manager.cc
-@@ -96,6 +96,11 @@ const SyncAccountInfo& SyncAuthManager::ActiveAccount::Get() const {
+@@ -97,6 +97,11 @@ const SyncAccountInfo& SyncAuthManager::ActiveAccount::Get() const {
  }
  
  void SyncAuthManager::ActiveAccount::StartDeterminingAccountType() {

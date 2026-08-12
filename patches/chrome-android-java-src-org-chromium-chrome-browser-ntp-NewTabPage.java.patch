@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
-index a90278f6d63acc0b6e6cfd155eee6d730540bd01..9944e868c03e4e4519c8c9200df9838011904f08 100644
+index f2853013463c5022ae720689916a63b06d7f6804..fa58038fcc8987df59adf4141506c9e0412c290d 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
-@@ -791,7 +791,7 @@ public class NewTabPage
+@@ -846,7 +846,7 @@ public class NewTabPage
       *     NTP.
       */
      public static boolean isInSingleUrlBarMode(boolean isLff) {

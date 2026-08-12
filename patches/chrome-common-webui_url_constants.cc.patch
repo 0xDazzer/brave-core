@@ -1,8 +1,8 @@
 diff --git a/chrome/common/webui_url_constants.cc b/chrome/common/webui_url_constants.cc
-index a051167d146f1cd526899a2e7c06b1289266eaf0..4fd7d1b316aa7967d266571aa1c9071fb66979b5 100644
+index 2910fea3cace434449432ce65c23af7558c33bef..19121d3832701c610f0e3685a1988aec5fd608f7 100644
 --- a/chrome/common/webui_url_constants.cc
 +++ b/chrome/common/webui_url_constants.cc
-@@ -288,6 +288,18 @@ base::span<const base::cstring_view> ChromeURLHosts() {
+@@ -286,6 +286,18 @@ base::span<const base::cstring_view> ChromeURLHosts() {
        kChromeUIOrganizerPanelHost,
        kChromeUIWebuiBrowserHost,
  #endif  // !BUILDFLAG(IS_ANDROID)

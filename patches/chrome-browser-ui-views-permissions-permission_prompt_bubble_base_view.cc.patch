@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-index fd8d002a863509049974204154990260ff0fec29..820cd746c309161b7dc2d45476219c1fcff3c163 100644
+index b4d22908619c1adc2d95ff5672325a1a8ba181fb..42d0b7e44056ebfe77958cd220d5ec158c6c08a2 100644
 --- a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 +++ b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-@@ -179,6 +179,7 @@ void PermissionPromptBubbleBaseView::CreatePermissionButtons(
+@@ -177,6 +177,7 @@ void PermissionPromptBubbleBaseView::CreatePermissionButtons(
      SetButtonStyle(ui::mojom::DialogButton::kOk, ui::ButtonStyle::kTonal);
      SetButtonStyle(ui::mojom::DialogButton::kCancel, ui::ButtonStyle::kTonal);
    }

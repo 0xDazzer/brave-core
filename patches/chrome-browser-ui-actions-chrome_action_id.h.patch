@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
-index 56eaf2a93294191b1a3f7170bf23746dd821a0b6..c7c7b18f9c2af4d9dcdb61166a0467774863b903 100644
+index 2392dcadb9a253bbc608b3c2cafe14aa0ae1e1d3..3f0d992c6aa8becc26772535f19ef0f57d985767 100644
 --- a/chrome/browser/ui/actions/chrome_action_id.h
 +++ b/chrome/browser/ui/actions/chrome_action_id.h
-@@ -467,6 +467,10 @@
+@@ -469,6 +469,10 @@
  // Should be reinserted into CHROME_COMMON_ACTION_IDS when general solution to
  // add action id mappings is implemented.
  #define SIDE_PANEL_ACTION_IDS \
@@ -13,7 +13,7 @@ index 56eaf2a93294191b1a3f7170bf23746dd821a0b6..c7c7b18f9c2af4d9dcdb61166a046777
    /* Side Panel items */ \
    E(kActionSidePanelShowAboutThisSite) \
    E(kActionSidePanelShowAssistant) \
-@@ -495,6 +499,13 @@
+@@ -497,6 +501,13 @@
      IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL)
  
  #define TOOLBAR_PINNABLE_ACTION_IDS \

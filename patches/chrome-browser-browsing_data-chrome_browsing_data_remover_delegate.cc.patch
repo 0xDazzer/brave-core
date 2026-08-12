@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
-index 43697fcb28fcd0a6e5d9321cb25ec90d227fd7a9..d3f328474aed23a86d58e0258fed38a161dfc8fb 100644
+index d8fdc90ee385964797c84f75c2f8c9fb20e42d39..07d2e920e4d3f134b25e4d7686df41a39237f701 100644
 --- a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
 +++ b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
-@@ -1598,6 +1598,8 @@ void ChromeBrowsingDataRemoverDelegate::OnTaskComplete(
+@@ -1591,6 +1591,8 @@ void ChromeBrowsingDataRemoverDelegate::OnTaskComplete(
  const char* ChromeBrowsingDataRemoverDelegate::GetHistogramSuffix(
      TracingDataType task) {
    switch (task) {

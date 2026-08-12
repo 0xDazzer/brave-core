@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn b/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn
-index 501bf97ed3b9b0f72661ec0f260978c4009b032b..3cf0b20774ab63df627550664c0b9c46f074e8b5 100644
+index 319fcd221260a60e9af5c1d12ae3ef944cd0e10c..c78a83aba650b82e131845f5a26aca5943100c49 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn
-@@ -114,4 +114,6 @@ source_set("searchbox_impl") {
+@@ -112,4 +112,6 @@ source_set("searchbox_impl") {
        "//components/contextual_search/footprints/internal",
      ]
    }

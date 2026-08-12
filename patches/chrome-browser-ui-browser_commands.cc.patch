@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 64868f777bdf7c7b8f425acb0cd60414b360b294..0ba50025b0d3bb9bc6ca946b796f54823bbd54ab 100644
+index 470c9c5e4ee244c98a91439b3a79c049da5d9758..14fbe389238cb61f7de684cc75ffae14c430e7d6 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -463,7 +463,12 @@ void MoveTabsToWindowImpl(BrowserWindowInterface* source,
+@@ -464,7 +464,12 @@ void MoveTabsToWindowImpl(BrowserWindowInterface* source,
      } else if (auto collection =
                     std::get_if<std::unique_ptr<DetachedTabCollection>>(
                         &tab_or_collection)) {
@@ -16,7 +16,7 @@ index 64868f777bdf7c7b8f425acb0cd60414b360b294..0ba50025b0d3bb9bc6ca946b796f5482
                collection->get()->collection_)) {
          target_model->InsertDetachedTabGroupAt(std::move(*collection),
                                                 target_model->count());
-@@ -1093,7 +1098,7 @@ void Reload(BrowserWindowInterface* browser,
+@@ -1130,7 +1135,7 @@ void Reload(BrowserWindowInterface* browser,
    ReloadInternal(browser, disposition, false);
  }
  
@@ -25,7 +25,7 @@ index 64868f777bdf7c7b8f425acb0cd60414b360b294..0ba50025b0d3bb9bc6ca946b796f5482
                            WindowOpenDisposition disposition) {
    base::RecordAction(UserMetricsAction("ReloadBypassingCache"));
    ReloadInternal(browser, disposition, true);
-@@ -1409,6 +1414,7 @@ void CloseTab(BrowserWindowInterface* browser) {
+@@ -1446,6 +1451,7 @@ void CloseTab(BrowserWindowInterface* browser) {
  #endif
  
    ToastController* toast_controller = browser->GetFeatures().toast_controller();
@@ -33,7 +33,7 @@ index 64868f777bdf7c7b8f425acb0cd60414b360b294..0ba50025b0d3bb9bc6ca946b796f5482
    if (!toast_controller) {
      CloseSelectedTabAndRecordTabCountMetric(browser);
      return;
-@@ -1737,7 +1743,7 @@ void NewSplitTab(BrowserWindowInterface* browser,
+@@ -1774,7 +1780,7 @@ void NewSplitTab(BrowserWindowInterface* browser,
    // the regular NTP which renders special content when in Incognito.
    const GURL new_tab_url = !browser->GetProfile()->IsIncognitoProfile() &&
                                     tab_strip_model->count() > 1

@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 73c030c4be84b48be8e0a879e1c1cc6d95da8ae9..6ea98e604b955e8660e35fb1da5fab8d02af7bae 100644
+index ccedc67de708d9bd901b6a0668dd76b260774e80..5345a5c2a11a2b3302249e8b88ab297758faddbc 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 @@ -154,7 +154,7 @@ import org.chromium.chrome.browser.history.HistoryManagerUtils;
@@ -11,7 +11,7 @@ index 73c030c4be84b48be8e0a879e1c1cc6d95da8ae9..6ea98e604b955e8660e35fb1da5fab8d
  import org.chromium.chrome.browser.hub.HubColorMixer.OverviewModeAlphaObserver;
  import org.chromium.chrome.browser.hub.HubLayoutDependencyHolder;
  import org.chromium.chrome.browser.hub.HubManager;
-@@ -954,6 +954,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -961,6 +961,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
                          private void closeIfNoTabsAndHomepageEnabled(
                                  boolean isPendingClosure, boolean shouldRemoveWindowWithZeroTabs) {
@@ -26,7 +26,7 @@ index 73c030c4be84b48be8e0a879e1c1cc6d95da8ae9..6ea98e604b955e8660e35fb1da5fab8d
                              if (getTabModelSelector().getTotalTabCount() == 0) {
                                  if (shouldRemoveWindowWithZeroTabs) {
                                      mMultiInstanceManager.closeChromeWindowIfEmpty(mWindowId);
-@@ -1246,7 +1254,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1249,7 +1257,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                  new HubProvider(
                          this,
                          getProfileProviderSupplier(),
@@ -35,7 +35,7 @@ index 73c030c4be84b48be8e0a879e1c1cc6d95da8ae9..6ea98e604b955e8660e35fb1da5fab8d
                          mBackPressManager,
                          getMenuOrKeyboardActionController(),
                          this::getSnackbarManager,
-@@ -3804,6 +3812,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3833,6 +3841,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                  new TabModelSelectorObserver() {
                      @Override
                      public void onTabStateInitialized() {

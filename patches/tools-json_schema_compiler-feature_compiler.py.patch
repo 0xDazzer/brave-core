@@ -1,8 +1,8 @@
 diff --git a/tools/json_schema_compiler/feature_compiler.py b/tools/json_schema_compiler/feature_compiler.py
-index 9633cfd0cffe5ca4e4192a6c017bde1b51c0ed4f..30ecd8d16d7fb33db55783d28d2aad201e80c657 100644
+index e8ee7e3b09467763dfdfdaae5555cbf483a93677..8990fab0e3d043816e0dc02d5403d086e1151a3f 100644
 --- a/tools/json_schema_compiler/feature_compiler.py
 +++ b/tools/json_schema_compiler/feature_compiler.py
-@@ -1025,6 +1025,7 @@ class FeatureCompiler(object):
+@@ -1072,6 +1072,7 @@ class FeatureCompiler(object):
        f.write(cc_file.Render().strip())
  
  
