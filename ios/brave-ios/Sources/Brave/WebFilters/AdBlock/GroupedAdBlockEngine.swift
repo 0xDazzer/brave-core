@@ -264,9 +264,9 @@ public actor GroupedAdBlockEngine {
   private static func makeEngine(from group: FilterListGroup) throws -> AdblockEngine {
     switch group.fileType {
     case .data:
-      return try AdblockEngine(serializedData: Data(contentsOf: group.localFileURL))
+      return try AdblockEngine(serializedFileURL: group.localFileURL)
     case .text:
-      return try AdblockEngine(rules: String(contentsOf: group.localFileURL))
+      return try AdblockEngine(rulesFileURL: group.localFileURL)
     }
   }
 }
